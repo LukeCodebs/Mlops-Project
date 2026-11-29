@@ -6,9 +6,9 @@ Note: Tests are self-contained and do not require CSV files or a trained model.
 
 import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+from app import main as api
 
-client = TestClient(app)
+client = TestClient(api.app)
 
 VALID_PAYLOAD = {
     "loom_age_yr": 5.0,
@@ -44,12 +44,17 @@ def test_predict_rejects_shift_hours_below_3():
 
 
 # ── Test 4: Valid request returns a prediction ────────────────────────────────
-def test_predict_valid_request_returns_prediction():
+def test_predict_valid_request_returns_prediction(monkeypatch):
+    class DummyModel:
+        def predict(self, features):
+            assert list(features.columns) == list(VALID_PAYLOAD)
+            return [42.5]
+
+    monkeypatch.setattr(api, "get_model", lambda: DummyModel())
     response = client.post("/predict", json=VALID_PAYLOAD)
     assert response.status_code == 200
     body = response.json()
-    assert "prediction" in body
-    assert isinstance(body["prediction"], (int, float))
+    assert body == {"prediction": 42.5}
 
 
 # ── Test 5: Missing required field returns 422 ────────────────────────────────
@@ -57,3 +62,22 @@ def test_predict_missing_field_returns_422():
     payload = {k: v for k, v in VALID_PAYLOAD.items() if k != "fabric"}
     response = client.post("/predict", json=payload)
     assert response.status_code == 422
+
+
+def test_predict_rejects_extra_fields():
+    response = client.post(
+        "/predict",
+        json={**VALID_PAYLOAD, "record_id": "R50001"},
+    )
+    assert response.status_code == 422
+
+
+def test_predict_reports_missing_model(monkeypatch, tmp_path):
+    monkeypatch.setenv("MP181_MODEL_PATH", str(tmp_path / "missing.joblib"))
+    api.get_model.cache_clear()
+    try:
+        response = client.post("/predict", json=VALID_PAYLOAD)
+    finally:
+        api.get_model.cache_clear()
+
+    assert response.status_code == 503
