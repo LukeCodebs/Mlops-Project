@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, API-lead ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, API-lead ]
 
 jobs:
   test:
@@ -26,5 +26,7 @@ jobs:
     - name: Run pytest
       env:
         PYTHONPATH: .
-      run: |
-        pytest -v
+      run: pytest -v
+
+    - name: Build Docker image
+      run: docker build -t mp181-api:1.0 .

@@ -46,6 +46,14 @@ python -m src.mp181.monitoring
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
+The API loads `models/model.joblib` by default. Set `MP181_MODEL_PATH` to use
+another model file. `GET /health` remains available without a model, while
+`POST /predict` returns `503` until the trained champion model is present.
+
+The request has exactly the eight feature fields in `PROBLEM.md`.
+`power_cuts_min` must not exceed 250 and `shift_hours` must be at least 3.
+Prediction events are written to stdout in JSON format.
+
 ### 5. Run the Tests
 ```bash
 pytest -v
@@ -56,6 +64,16 @@ pytest -v
 docker build -t mp181-api:1.0 .
 docker run -p 8000:8000 mp181-api:1.0
 ```
+
+Apply the Kubernetes deployment and service with:
+
+```bash
+kubectl apply -f k8s/
+```
+
+The deployment requests three replicas, exposes port 8000, and uses `/health`
+for readiness and liveness probes. Do not commit kubeconfig or cluster
+credentials to the repository.
 
 ---
 
