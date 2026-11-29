@@ -1,39 +1,31 @@
-"""
-MP181 - Power Loom Output Prediction API
-Group G037 - FastAPI service with business validation rules
-"""
-
-import logging
 import json
+import logging
+import math
 import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
 import joblib
 import pandas as pd
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
 
 # ── JSON logging setup ────────────────────────────────────────────────────────
 class JsonFormatter(logging.Formatter):
     def format(self, record):
-        log_record = {
+        return json.dumps({
             "level": record.levelname,
-            "message": record.getMessage(),
-        }
-        return json.dumps(log_record)
+            "event": record.getMessage(),
+            "prediction": getattr(record, "prediction", None),
+        })
 
 handler = logging.StreamHandler()
 handler.setFormatter(JsonFormatter())
 logger = logging.getLogger("mp181")
 logger.setLevel(logging.INFO)
 logger.addHandler(handler)
-
-# ── Load model (graceful fallback if not yet trained) ─────────────────────────
-MODEL_PATH = "models/model.joblib"
-try:
-    model = joblib.load(MODEL_PATH)
-    logger.info("Model loaded successfully")
-except Exception:
-    model = None
-    logger.info("No model file found — running without model")
+logger.propagate = False
 
 # ── FastAPI app ───────────────────────────────────────────────────────────────
 app = FastAPI(title="MP181 Power Loom Output Prediction API")
@@ -46,18 +38,31 @@ CATEGORICAL_FEATURES = ["fabric", "shed"]
 
 
 class PredictRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     loom_age_yr: float
     thread_count: int
-    power_cuts_min: float = Field(..., le=250, description="Max 250 minutes")
+    power_cuts_min: float = Field(..., le=250)
     weaver_exp_yr: float
     humidity_pct: float
-    shift_hours: float = Field(..., ge=3, description="Min 3 hours")
+    shift_hours: float = Field(..., ge=3)
     fabric: str
     shed: str
 
 
 class PredictResponse(BaseModel):
     prediction: float
+
+
+@lru_cache
+def get_model() -> Any:
+    model_path = Path(os.environ.get("MP181_MODEL_PATH", "models/model.joblib"))
+    if not model_path.is_file():
+        raise HTTPException(
+            status_code=503,
+            detail=f"Model artifact not found at {model_path}",
+        )
+    return joblib.load(model_path)
 
 
 @app.get("/health")
@@ -67,23 +72,12 @@ def health():
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest):
+    model = get_model()
     data = req.model_dump()
-    logger.info(json.dumps({
-        "event": "prediction_request",
-        "shed": data["shed"],
-        "fabric": data["fabric"],
-        "shift_hours": data["shift_hours"],
-    }))
-
-    if model is None:
-        return PredictResponse(prediction=0.0)
-
     df = pd.DataFrame([data])
     prediction = float(model.predict(df)[0])
+    if not math.isfinite(prediction):
+        raise HTTPException(status_code=500, detail="Model returned a non-finite prediction")
 
-    logger.info(json.dumps({
-        "event": "prediction_result",
-        "prediction": prediction,
-    }))
-
+    logger.info("prediction_complete", extra={"prediction": prediction})
     return PredictResponse(prediction=prediction)
