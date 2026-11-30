@@ -6,7 +6,7 @@
 |---|---|---|
 | S24CSEU2715 | Rohan Dave |  |
 | S24CSEU2479 | Lucky Kumar |  |
-| S24CSEU2733 | Pranjal Yadav |  |
+| S24CSEU2733 | Pranjal Yadav | Model lead (training, MLflow, Stage 4 monitoring) |
 | S24CSEU2723 | Anishka Gangwar |  |
 
 **Faculty:** Amit Soni | **Batch:** 72 | **Group:** G037 | **Problem:** MP181
