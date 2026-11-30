@@ -6,3 +6,7 @@ venv/
 __pycache__/
 *.pyc
 .env
+
+.DS_Store
+*.textClipping
+data/cleaned_train.csv

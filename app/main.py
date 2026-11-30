@@ -6,6 +6,7 @@ Group G037 - FastAPI service with business validation rules
 import logging
 import json
 import os
+import sys
 import joblib
 import pandas as pd
 from fastapi import FastAPI
@@ -20,7 +21,7 @@ class JsonFormatter(logging.Formatter):
         }
         return json.dumps(log_record)
 
-handler = logging.StreamHandler()
+handler = logging.StreamHandler(sys.stdout)
 handler.setFormatter(JsonFormatter())
 logger = logging.getLogger("mp181")
 logger.setLevel(logging.INFO)
