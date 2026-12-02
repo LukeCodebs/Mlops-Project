@@ -1,0 +1,10 @@
+baseline_version: '1'
+candidate_version: '2'
+champion_version: '2'
+retraining_run_id: 28761a9182fb49359e7123f69a19687d
+v1_mae_on_check: 8.527905555555556
+v2_mae_on_check: 3.7784333333333335
+required_relative_improvement: 0.05
+actual_relative_improvement: 0.556933023153399
+decision: promote
+reason: v2 met the required MAE improvement
