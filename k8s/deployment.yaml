@@ -17,20 +17,32 @@ spec:
       containers:
       - name: mp181-api
         image: mp181-api:1.0
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
+        env:
+        - name: MP181_MODEL_PATH
+          value: /app/models/model.joblib
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 10001
         livenessProbe:
           httpGet:
             path: /health
             port: 8000
-          initialDelaySeconds: 15
+          initialDelaySeconds: 30
           periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /health
             port: 8000
           initialDelaySeconds: 5
           periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 3
         resources:
           requests:
             cpu: "100m"
