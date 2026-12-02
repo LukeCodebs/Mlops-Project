@@ -1,0 +1,46 @@
+reference: cleaned_train.csv
+incoming: later.csv
+reference_rows: 1000
+incoming_rows: 300
+thresholds:
+  numeric_psi: 0.2
+  categorical_total_variation: 0.15
+numeric_features:
+  loom_age_yr:
+    method: psi_quantile_bins
+    score: 0.012180257282967767
+    drifted: false
+  thread_count:
+    method: psi_quantile_bins
+    score: 0.04037894644296181
+    drifted: false
+  power_cuts_min:
+    method: psi_quantile_bins
+    score: 6.688448544368637
+    drifted: true
+  weaver_exp_yr:
+    method: psi_quantile_bins
+    score: 0.03685932904239676
+    drifted: false
+  humidity_pct:
+    method: psi_quantile_bins
+    score: 0.026691363647623374
+    drifted: false
+  shift_hours:
+    method: psi_quantile_bins
+    score: 0.05792315915658605
+    drifted: false
+categorical_features:
+  fabric:
+    method: total_variation_distance
+    score: 0.02533333333333332
+    drifted: false
+  shed:
+    method: total_variation_distance
+    score: 0.06400000000000003
+    drifted: false
+drifted_features:
+- power_cuts_min
+retraining_signal: true
+interpretation: Drift starts an evaluation cycle; promotion still requires the configured
+  holdout-period MAE improvement.

@@ -1,9 +1,16 @@
 ﻿data/raw/train.csv
 data/raw/later.csv
+data/cleaned_train.csv
+
 mlruns/
 mlartifacts/
+
 venv/
+.venv/
+
 __pycache__/
 *.pyc
 .env
-.venv/
+
+.DS_Store
+*.textClipping

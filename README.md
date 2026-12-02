@@ -6,7 +6,7 @@
 |---|---|---|
 | S24CSEU2715 | Rohan Dave |  |
 | S24CSEU2479 | Lucky Kumar |  |
-| S24CSEU2733 | Pranjal Yadav |  |
+| S24CSEU2733 | Pranjal Yadav | Model lead (training, MLflow, Stage 4 monitoring) |
 | S24CSEU2723 | Anishka Gangwar |  |
 
 **Faculty:** Amit Soni | **Batch:** 72 | **Group:** G037 | **Problem:** MP181
@@ -31,15 +31,26 @@ venv\Scripts\activate        # Windows
 pip install -r requirements.txt
 ```
 
-### 2. Train the Model & Track with MLflow
+### 2. Train the Initial Model & Track with MLflow
 ```bash
 python -m src.mp181.train
 ```
 
-### 3. Run Drift Monitoring & Retraining
+This creates the cleaned training file, evaluates the configured reproducible
+forest candidates, registers the selected model as `@champion`, and writes the
+same model to `models/model.joblib` for the API.
+
+### 3. Run Stage 4 Monitoring, Retraining & Predictions
 ```bash
 python -m src.mp181.monitoring
 ```
+
+This command compares cleaned training data with `later.csv` using PSI for
+numeric inputs and total-variation distance for categorical inputs. It writes
+`reports/drift_report.yaml`, retrains a v2 model on the first 70% of later
+data, and promotes it only when its MAE on the final 30% improves by at least
+5%. It then writes `predictions/holdout_predictions.csv` from the registered
+`@champion` and updates `reports/findings.yaml`.
 
 ### 4. Start the Prediction API
 ```bash
@@ -68,4 +79,4 @@ docker run -p 8000:8000 mp181-api:1.0
 - **Containerisation** — Docker image `mp181-api:1.0`, built from `python:3.12-slim`.
 - **Kubernetes** — Deployment `mp181-api` with 3 replicas, Service `mp181-svc` on port 80 → 8000, readiness & liveness probes on `/health`.
 - **CI/CD** — GitHub Actions runs `pytest` on every push and must stay green before submission.
-- **Monitoring & retraining** — PSI drift scores per numeric column (train vs. later), MAE per shed group, and a controlled retrain that promotes v2 only if it beats v1 by at least 5% MAE.
+- **Monitoring & retraining** — PSI drift scores per numeric column, total-variation checks for categorical columns, MAE per shed group, and a controlled retrain that promotes v2 only if it beats v1 by at least 5% MAE on the time-ordered check period.
