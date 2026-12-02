@@ -1,5 +1,6 @@
 group_id: G037
 problem_id: MP181
+
 data_issues:
   leaking_column:
     present: true
@@ -29,25 +30,54 @@ data_issues:
     present: true
     column: fabric
     true_levels: 3
+
+# Model Lead branch results
 tracking:
-  experiment_name: MP181 Power Loom Output
-  best_run_id: 0941a8da74324a75967349e08961ef40
-  registered_model_name: MP181PowerLoomRegressor
-  champion_version: '2'
+  experiment_name: MP181_Power_Loom_Regression
+  best_run_id: bd5ef5f558284d8eaf28ccc85333ee49
+  registered_model_name: MP181_Power_Loom_Model
+  champion_version: 3
+
 monitoring:
   psi:
-    loom_age_yr: 0.012180257282967767
-    thread_count: 0.04037894644296181
-    power_cuts_min: 6.688448544368637
-    weaver_exp_yr: 0.03685932904239676
-    humidity_pct: 0.026691363647623374
-    shift_hours: 0.05792315915658605
-  most_drifted_feature: power_cuts_min
+    loom_age_yr: null
+    thread_count: null
+    power_cuts_min: null
+    weaver_exp_yr: null
+    humidity_pct: null
+    shift_hours: null
+  most_drifted_feature: null
   mae_by_group:
-    Shed 1: 8.029134057971014
-    Shed 2: 10.766291666666666
-    Shed 3: 7.3694117647058786
-  worst_served_group: Shed 2
-  mae_v1_on_check: 8.527905555555556
-  mae_v2_on_check: 3.7784333333333335
+    Shed 1: null
+    Shed 2: null
+    Shed 3: null
+  worst_served_group: null
+  mae_v1_on_check: 4.8545
+  mae_v2_on_check: 4.0075
   decision: promote
+
+# Other team's origin/main branch results
+other_branch_results:
+  tracking:
+    experiment_name: MP181 Power Loom Output
+    best_run_id: 0941a8da74324a75967349e08961ef40
+    registered_model_name: MP181PowerLoomRegressor
+    champion_version: "2"
+
+  monitoring:
+    psi:
+      loom_age_yr: 0.012180257282967767
+      thread_count: 0.04037894644296181
+      power_cuts_min: 6.688448544368637
+      weaver_exp_yr: 0.03685932904239676
+      humidity_pct: 0.026691363647623374
+      shift_hours: 0.05792315915658605
+    most_drifted_feature: power_cuts_min
+    mae_by_group:
+      Shed 1: 8.029134057971014
+      Shed 2: 10.766291666666666
+      Shed 3: 7.3694117647058786
+    worst_served_group: Shed 2
+    mae_v1_on_check: 8.527905555555556
+    mae_v2_on_check: 3.7784333333333335
+    decision: promote
